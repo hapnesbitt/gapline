@@ -132,6 +132,18 @@ final class GameCoreTests: XCTestCase {
         XCTAssertEqual(String(r.guess), "S")
     }
 
+    func testSavedRoundRestoresExactly() throws {
+        var r = round()
+        spell(&r, "SEA")
+        r.showClue()
+        r.showClue()                      // a second tap costs nothing
+        let data = try JSONEncoder().encode(r.saved)
+        let back = Round(puzzle: r.puzzle, saved: try JSONDecoder().decode(Round.Saved.self, from: data))
+        XCTAssertEqual(back, r)
+        XCTAssertEqual(back.hintsUsed, 1)
+        XCTAssertTrue(back.clueShown)
+    }
+
     func testShareTextHasNoAnswers() {
         var r = round()
         spell(&r, "seattle"); r.submit()

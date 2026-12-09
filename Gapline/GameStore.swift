@@ -34,13 +34,22 @@ final class GameStore: ObservableObject {
         defer { loading = false }
         day = Date()
         var stories: [Story] = []
-        do {
+        let today = Self.dayKey(day)
+        // One feed per day: the feed rolls every few minutes, and a new set mid-day would
+        // swap the puzzles under the player and lose their progress.
+        if defaults.string(forKey: "feedDay") == today,
+           let data = try? Data(contentsOf: cacheFile),
+           let feed = try? JSONDecoder().decode(StoryFeed.self, from: data) {
+            stories = feed.stories
+            source = .live
+        } else { do {
             var request = URLRequest(url: Self.feedURL, timeoutInterval: 15)
             request.setValue("Gapline-iOS/1.0", forHTTPHeaderField: "User-Agent")
             let (data, response) = try await URLSession.shared.data(for: request)
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
             stories = try JSONDecoder().decode(StoryFeed.self, from: data).stories
             try? data.write(to: cacheFile, options: .atomic)
+            defaults.set(today, forKey: "feedDay")
             source = .live
         } catch {
             if let data = try? Data(contentsOf: cacheFile),
@@ -48,22 +57,47 @@ final class GameStore: ObservableObject {
                 stories = feed.stories
                 source = .cached
             }
-        }
+        } }
         var puzzles = PuzzleMaker.dailyPuzzles(from: stories, day: day)
         if puzzles.count < PuzzleMaker.roundsPerDay {
             puzzles = PuzzleMaker.dailyPuzzles(from: Practice.stories, day: day)
             source = .practice
         }
-        rounds = puzzles.map(Round.init)
-        current = 0
-        showSummary = false
+        let saved = savedProgress()
+        rounds = puzzles.map { p in saved[p.id].map { Round(puzzle: p, saved: $0) } ?? Round(puzzle: p) }
+        current = rounds.firstIndex { $0.outcome == .playing } ?? 0
+        showSummary = finished
+    }
+
+    /// Called when the app comes back to the front: a new day brings new headlines.
+    func refreshIfNewDay() async {
+        if Self.dayKey(Date()) != Self.dayKey(day) || rounds.isEmpty { await load() }
     }
 
     func update(_ change: (inout Round) -> Void) {
         guard rounds.indices.contains(current) else { return }
         let wasFinished = finished
         change(&rounds[current])
+        saveProgress()
         if !wasFinished && finished { recordFinishedDay() }
+    }
+
+    // Today's play survives closing the app. One key per day; older days are dropped.
+    private var progressKey: String { "progress-" + Self.dayKey(day) }
+
+    private func savedProgress() -> [String: Round.Saved] {
+        guard let data = defaults.data(forKey: progressKey),
+              let saved = try? JSONDecoder().decode([String: Round.Saved].self, from: data) else { return [:] }
+        return saved
+    }
+
+    private func saveProgress() {
+        let saved = Dictionary(uniqueKeysWithValues: rounds.map { ($0.puzzle.id, $0.saved) })
+        guard let data = try? JSONEncoder().encode(saved) else { return }
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("progress-") && key != progressKey {
+            defaults.removeObject(forKey: key)
+        }
+        defaults.set(data, forKey: progressKey)
     }
 
     func next() {

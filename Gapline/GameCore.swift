@@ -190,10 +190,30 @@ struct Round: Equatable {
     private(set) var hintsUsed = 0
     private(set) var misses = 0
     private(set) var outcome: Outcome = .playing
+    private(set) var clueShown = false
 
-    enum Outcome: Equatable { case playing, solved, gaveUp }
+    enum Outcome: String, Codable, Equatable { case playing, solved, gaveUp }
+
+    /// What a round needs to be saved and restored (the puzzle itself is rebuilt from the feed).
+    struct Saved: Codable, Equatable {
+        var placed: [Int], hintsUsed: Int, misses: Int, outcome: Outcome, clueShown: Bool
+    }
 
     init(puzzle: Puzzle) { self.puzzle = puzzle }
+
+    init(puzzle: Puzzle, saved: Saved) {
+        self.puzzle = puzzle
+        placed = saved.placed.filter { puzzle.tiles.indices.contains($0) }
+        if placed.count > puzzle.answer.count { placed = [] }
+        hintsUsed = saved.hintsUsed
+        misses = saved.misses
+        outcome = saved.outcome
+        clueShown = saved.clueShown
+    }
+
+    var saved: Saved {
+        Saved(placed: placed, hintsUsed: hintsUsed, misses: misses, outcome: outcome, clueShown: clueShown)
+    }
 
     var guess: [Character] { placed.map { puzzle.tiles[$0] } }
     var isFull: Bool { placed.count == puzzle.answer.count }
@@ -239,6 +259,13 @@ struct Round: Equatable {
     }
 
     mutating func useHint() { if outcome == .playing { hintsUsed += 1 } }
+
+    /// Hint: shows the summary sentence with the word blanked. Costs a hint once.
+    mutating func showClue() {
+        guard outcome == .playing, !clueShown else { return }
+        clueShown = true
+        hintsUsed += 1
+    }
 
     /// Hint: keeps the correct start of the guess and places the next right letter. Costs a hint.
     mutating func revealNextLetter() {

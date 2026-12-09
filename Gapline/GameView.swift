@@ -20,8 +20,12 @@ struct GameView: View {
                         .id(store.current)
                 }
             }
+            // A readable column on wide screens (iPhone Duo open, iPad): stretched tiles and
+            // one-line headlines are hard to use, so cap the width and center it.
+            .frame(maxWidth: 600)
             .padding(.horizontal, 18)
             .padding(.top, 8)
+            .frame(maxWidth: .infinity)
         }
         .sheet(isPresented: $showHelp) { HelpView() }
     }
@@ -77,7 +81,6 @@ struct GameView: View {
 struct RoundView: View {
     @EnvironmentObject var store: GameStore
     let round: Round
-    @State private var showClue = false
     @State private var shake = 0
     @Environment(\.openURL) private var openURL
 
@@ -87,7 +90,7 @@ struct RoundView: View {
         ScrollView {
             VStack(spacing: 20) {
                 headline
-                if showClue || done, let clue = round.puzzle.clue {
+                if round.clueShown || done, let clue = round.puzzle.clue {
                     Text(clue).font(.callout).italic().foregroundStyle(Theme.dim)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -141,8 +144,8 @@ struct RoundView: View {
             }
             .font(.headline)
             HStack(spacing: 18) {
-                if round.puzzle.clue != nil && !showClue {
-                    Button("Clue (−1 ★)") { showClue = true; store.update { $0.useHint() } }
+                if round.puzzle.clue != nil && !round.clueShown {
+                    Button("Clue (−1 ★)") { store.update { $0.showClue() } }
                 }
                 Button("Letter (−1 ★)") { store.update { $0.revealNextLetter() } }
                 Button("Give up") { store.update { $0.giveUp() } }.tint(.gray)

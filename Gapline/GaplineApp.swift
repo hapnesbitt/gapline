@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct GaplineApp: App {
     @StateObject private var store = GameStore()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -10,6 +11,9 @@ struct GaplineApp: App {
                 .environmentObject(store)
                 .preferredColorScheme(.dark)
                 .task { await store.load() }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { Task { await store.refreshIfNewDay() } }
+                }
         }
     }
 }
