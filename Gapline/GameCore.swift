@@ -10,12 +10,37 @@ struct Story: Codable, Equatable, Identifiable {
     let title: String
     let sourceName: String?
     let published: Double?
+    /// Text the clue comes from: Arc's analysis when the feed has it, else the source's own excerpt.
     let summary: String?
 
     enum CodingKeys: String, CodingKey {
         case id, title, published
         case sourceName = "source_name"
         case summary = "blue_team_analysis"
+        case excerpt = "source_excerpt"   // since 12-2026 the offline feed sends this instead of blue_team_analysis
+    }
+
+    init(id: String, title: String, sourceName: String?, published: Double?, summary: String?) {
+        self.id = id; self.title = title; self.sourceName = sourceName; self.published = published; self.summary = summary
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        title = try c.decode(String.self, forKey: .title)
+        sourceName = try c.decodeIfPresent(String.self, forKey: .sourceName)
+        published = try? c.decodeIfPresent(Double.self, forKey: .published)
+        let analysis = try? c.decodeIfPresent(String.self, forKey: .summary)
+        summary = (analysis?.isEmpty == false ? analysis : nil) ?? (try? c.decodeIfPresent(String.self, forKey: .excerpt))
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(title, forKey: .title)
+        try c.encodeIfPresent(sourceName, forKey: .sourceName)
+        try c.encodeIfPresent(published, forKey: .published)
+        try c.encodeIfPresent(summary, forKey: .summary)
     }
 
     var arcURL: URL { URL(string: "https://arc-codex.com/article/\(id)")! }
@@ -81,6 +106,32 @@ enum PuzzleMaker {
         "news", "latest", "video", "watch", "live", "check", "interview", "analysis", "opinion",
     ]
 
+    /// Headlines about death, violence, crime, abuse or disaster are never used: a word game should not turn someone's
+    /// tragedy into a puzzle (App Review guideline 1.1 also rejects insensitive content). Matched case-insensitively.
+    /// Prefixes match the start of a word ("kill" catches "killed", "killings"); whole words match only as written,
+    /// so "dead" does not catch "deadline" and "war" does not catch "warm".
+    static let sensitivePrefixes: [String] = [
+        "abduct", "abuse", "airstrike", "assassin", "assault", "atrocit", "behead", "bomb", "casualt", "corpse",
+        "drown", "explosi", "famine", "fatalit", "funeral", "genocid", "hostage", "injur", "kidnap", "kill", "massacr",
+        "missile", "molest", "murder", "overdos", "rapist", "shooting", "shooter", "slaughter", "stabb", "suicid",
+        "terror", "tortur", "traffick", "victim", "violen", "weapon", "wounded",
+    ]
+    static let sensitiveWords: Set<String> = [
+        "attack", "attacks", "attacked", "bodies", "crash", "crashed", "crashes", "dead", "deadly", "death", "deaths",
+        "die", "died", "dies", "dying", "executed", "execution", "executions", "grave", "graves", "gun", "gunfire",
+        "gunman", "gunmen", "gunshot", "guns", "invade", "invaded", "invasion", "rape", "raped", "raping", "riot", "riots",
+        "sex", "sexual", "shot", "shots", "slain", "survive", "war", "wars", "wartime",
+    ]
+
+    static func isSensitive(_ title: String) -> Bool {
+        words(in: title).contains { word, _ in
+            let w = word.lowercased().replacingOccurrences(of: "’", with: "'")
+            let base = w.hasSuffix("'s") ? String(w.dropLast(2)) : w
+            return sensitiveWords.contains(base) || sensitivePrefixes.contains { base.hasPrefix($0) }
+                || base.split(separator: "-").contains { sensitiveWords.contains(String($0)) }
+        }
+    }
+
     /// Builds the day's rounds from the feed. Same stories and same day give the same puzzles.
     static func dailyPuzzles(from stories: [Story], day: Date, calendar: Calendar = .current) -> [Puzzle] {
         var rng = SeededRandom(seed: daySeed(day, calendar: calendar))
@@ -104,7 +155,7 @@ enum PuzzleMaker {
 
     static func makePuzzle<R: RandomNumberGenerator>(from story: Story, rng: inout R) -> Puzzle? {
         let title = story.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard (25...150).contains(title.count) else { return nil }
+        guard (25...150).contains(title.count), !isSensitive(title) else { return nil }
         guard let (answer, range) = chooseAnswer(in: title, story: story) else { return nil }
         let before = String(title[..<range.lowerBound])
         let after = String(title[range.upperBound...])

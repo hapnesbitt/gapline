@@ -20,7 +20,12 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Gapline
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon   # Gapline/Assets.xcassets, drawn by tools/make_icon.swift
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+        # iPad must allow all four orientations (App Store upload rule for apps that support iPad multitasking)
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO   # only HTTPS through Apple's own APIs: exempt, no export paperwork
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.word-games
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: 288BLG63G5        # Ross's Apple ID (free Personal Team; account name shows as Lea Nesbitt)

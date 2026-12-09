@@ -151,4 +151,28 @@ final class GameCoreTests: XCTestCase {
         XCTAssertFalse(text.lowercased().contains("seattle"))
         XCTAssertTrue(text.contains("3/3"))
     }
+
+    func testSensitiveHeadlinesAreNeverPuzzles() {
+        let sad = ["Azerbaijani opposition leader says he 'may not survive'", "Three killed as storm hits coastal towns",
+                   "Gunman opens fire at shopping centre", "War in Ukraine: talks resume in Geneva",
+                   "Anti-war protesters gather outside parliament", "Police investigate teenager's death"]
+        for title in sad {
+            XCTAssertTrue(PuzzleMaker.isSensitive(title), title)
+            var rng = SeededRandom(seed: 3)
+            XCTAssertNil(PuzzleMaker.makePuzzle(from: story("s", title), rng: &rng), title)
+        }
+        let fine = ["Deadline extended for student grant applications", "Warm winter helps farmers plant early",
+                    "NASA's Mars Odyssey orbiter ends its record-setting mission", "Executive order expands school meals",
+                    "Photographers capture rare comet over the desert"]
+        for title in fine { XCTAssertFalse(PuzzleMaker.isSensitive(title), title) }
+    }
+
+    func testClueComesFromSourceExcerptWhenNoAnalysis() throws {
+        let json = #"{"stories":[{"id":"x","title":"Volunteers replant hillside forest","published":1796824260,"source_name":"Wire","source_excerpt":"Hundreds of volunteers spent Saturday on the hillside. They planted oak trees."}]}"#
+        let feed = try JSONDecoder().decode(StoryFeed.self, from: Data(json.utf8))
+        XCTAssertEqual(feed.stories.first?.summary, "Hundreds of volunteers spent Saturday on the hillside. They planted oak trees.")
+        // A round-trip through the app's cache keeps the clue text.
+        let again = try JSONDecoder().decode(StoryFeed.self, from: JSONEncoder().encode(feed))
+        XCTAssertEqual(again.stories.first?.summary, feed.stories.first?.summary)
+    }
 }
