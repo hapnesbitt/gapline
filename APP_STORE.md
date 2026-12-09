@@ -12,8 +12,8 @@
 - Screenshots: 6.9" iPhone (sim "iPhone 17 Pro Max", 1320x2868) and 13" iPad (2064x2752), 3 each. Pick non-political headlines
   (the first live one was about Epstein/Mamdani: retake, or add a screenshot mode with practice headlines).
 - Check iPad landscape layout.
-- Privacy policy page (no data collected; arc-codex.com serves the feed and keeps normal server logs) and a support page;
-  host on arc-codex.com or GitHub Pages.
+- Privacy policy and support: done 12-09 on Arc, https://arc-codex.com/apps/gapline#privacy and #support (arc_stack
+  branch gapline-promo). The Arc home-page promo is built and held until the App Store URL exists: LAUNCH.md.
 - Store text: subtitle, description, keywords, review notes (below).
 - Arc bug that shows in the game: some Arc titles are cut at a hyphen ("…ends its record-setting 25"; the rest starts the
   source excerpt). Fix in Arc's ingest; until then Gapline may show a cut headline.
