@@ -23,6 +23,7 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: 288BLG63G5        # Ross's Apple ID (free Personal Team; account name shows as Lea Nesbitt)
   GaplineTests:
     type: bundle.unit-test
     platform: iOS
