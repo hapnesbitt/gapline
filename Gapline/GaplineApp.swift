@@ -1,0 +1,23 @@
+import SwiftUI
+
+@main
+struct GaplineApp: App {
+    @StateObject private var store = GameStore()
+
+    var body: some Scene {
+        WindowGroup {
+            GameView()
+                .environmentObject(store)
+                .preferredColorScheme(.dark)
+                .task { await store.load() }
+        }
+    }
+}
+
+/// Arc's colors: black and amber.
+enum Theme {
+    static let amber = Color(red: 1.0, green: 0.72, blue: 0.18)
+    static let ink = Color(red: 0.06, green: 0.06, blue: 0.07)
+    static let card = Color(red: 0.13, green: 0.13, blue: 0.14)
+    static let dim = Color.white.opacity(0.6)
+}
