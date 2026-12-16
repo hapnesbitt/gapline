@@ -256,6 +256,10 @@ struct HelpView: View {
                 }
                 Section("About") {
                     Text("Gapline is open source. Headlines come from Arc Codex's public feed of news stories from around the world.")
+                    Link(destination: URL(string: "https://hapnesbitt.github.io/classroom-games/")!) {
+                        Label("More classroom games", systemImage: "square.grid.2x2")
+                    }
+                    .accessibilityHint("Opens the free classroom games website.")
                 }
             }
             .navigationTitle("Gapline")
