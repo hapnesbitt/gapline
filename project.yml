@@ -2,7 +2,7 @@ name: Gapline
 options:
   bundleIdPrefix: com.arccodex
   deploymentTarget:
-    iOS: "17.0"   # Ross's iPhone 11 runs iOS 26; 17 keeps older phones working too
+    iOS: "16.0"   # Ross's iPhone 11 runs iOS 26; 17 keeps older phones working too
 settings:
   base:
     SWIFT_VERSION: "5.0"
