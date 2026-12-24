@@ -28,7 +28,7 @@ final class GameCoreTests: XCTestCase {
 
     func testGapSplitsTitleExactly() {
         var rng = SeededRandom(seed: 1)
-        let s = story("d", "FACT CHECK: Volunteers replant hillside forest after wildfire")
+        let s = story("d", "FACT CHECK: Volunteers replant hillside forest after a storm")
         let p = PuzzleMaker.makePuzzle(from: s, rng: &rng)!
         XCTAssertEqual(p.before + p.answer + p.after, s.title)
     }
@@ -155,7 +155,8 @@ final class GameCoreTests: XCTestCase {
     func testSensitiveHeadlinesAreNeverPuzzles() {
         let sad = ["Azerbaijani opposition leader says he 'may not survive'", "Three killed as storm hits coastal towns",
                    "Gunman opens fire at shopping centre", "War in Ukraine: talks resume in Geneva",
-                   "Anti-war protesters gather outside parliament", "Police investigate teenager's death"]
+                   "Anti-war protesters gather outside parliament", "Police investigate teenager's death",
+                   "Volunteers replant hillside forest after wildfire"]
         for title in sad {
             XCTAssertTrue(PuzzleMaker.isSensitive(title), title)
             var rng = SeededRandom(seed: 3)

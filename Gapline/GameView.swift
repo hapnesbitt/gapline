@@ -56,8 +56,8 @@ struct GameView: View {
     private var sourceLine: String {
         if store.rounds.isEmpty { return "Loading…" }
         switch store.source {
-        case .live: return "Today's headlines from Arc Codex"
-        case .cached: return "Saved headlines (offline)"
+        case .shared: return "Today's puzzle, the same for everyone"
+        case .own: return "Made on this device (Arc not reached)"
         case .practice: return "Practice headlines (offline)"
         }
     }
@@ -249,10 +249,11 @@ struct HelpView: View {
         NavigationStack {
             List {
                 Section("How to play") {
-                    Text("Each day brings five real headlines from Arc Codex. One word is missing from each.")
+                    Text("Each day brings five real headlines from Arc Codex. One word is missing from each. Everyone gets the same five, here and at arc-codex.com/games.")
                     Text("Tap letter tiles to spell the word, then tap Check. Tap a filled slot to take letters back.")
                     Text("Every headline starts with three stars. A wrong guess, a clue or a letter costs one star. Solving it always keeps at least one.")
                     Text("After each round you can read the full story on Arc.")
+                    Text("Without a connection, the app makes a puzzle from the headlines it saved last. A new puzzle starts at midnight in Colorado.")
                 }
                 Section("About") {
                     Text("Gapline is open source. Headlines come from Arc Codex's public feed of news stories from around the world.")

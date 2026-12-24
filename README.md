@@ -5,9 +5,13 @@ A daily word game for iPhone. Each day brings five real headlines from
 then read the full story on Arc.
 
 - Three stars per headline; a wrong guess, a clue or a revealed letter costs one. Solving keeps at least one.
-- The same day gives the same puzzles (seeded by date). Offline, it uses the last saved headlines, or
-  built-in practice headlines on a first launch without network.
-- Headlines come from Arc's public feed `https://arc-codex.com/api/offline/stories` (public news stories only).
+- Everyone gets the same five each day, here and at [arc-codex.com/games](https://arc-codex.com/games)
+  (`https://arc-codex.com/api/games/today`). A new puzzle starts at midnight in Colorado.
+- If Arc cannot be reached, the app makes its own puzzle from the stories it saved last
+  (`https://arc-codex.com/api/offline/stories`, refreshed once a day over Wi-Fi), or uses built-in practice headlines on a first
+  launch without a network. A puzzle you have begun is never swapped.
+- No headlines about death, violence or disaster, and at most one about politics a day.
+- The app sends nothing about you or your play. Scores and streaks stay on the device.
 
 ## Build
 
