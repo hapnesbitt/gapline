@@ -12,7 +12,7 @@ struct GaplineApp: App {
                 .preferredColorScheme(.dark)
                 .task { await store.load() }
                 .onChange(of: scenePhase) { phase in   // one-argument form: iPadOS 16 has no other
-                    if phase == .active { Task { await store.refreshIfNewDay() } }
+                    if phase == .active { Task { await store.refresh() } }
                 }
         }
     }
